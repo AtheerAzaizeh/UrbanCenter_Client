@@ -5,7 +5,6 @@ import axios from "axios";
 import moment from "moment-timezone";
 import io from "socket.io-client"; 
 import DataTable from '../DataTable';
-import AddRuleDialog from '../../components/AddRuleDialog/AddRuleDialog';
 import { SERVER_URL } from "../../consts";
 import AuthContext from "../../contexts/AuthContext"; 
 import ReportCard from "../../components/ReportCard/ReportCard"; 
@@ -20,7 +19,6 @@ const ReportTable = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [openCollapse, setOpenCollapse] = useState(false);
   const [openBackdrop, setOpenBackdrop] = useState(false);
-  const [openDialog, setOpenDialog] = useState(false);
   const [message, setMessage] = useState(null);
   const navigate = useNavigate(); 
   const [openImageDialog, setOpenImageDialog] = useState(false);
@@ -228,7 +226,6 @@ useEffect(() => {
     fetchReports();
   }, [fetchReports]);
 
-
   useEffect(() => {
     if (location.state?.message) {
       setMessage(location.state.message);
@@ -329,19 +326,6 @@ useEffect(() => {
     return "Unknown Location";
   };
 
-
-
-  const [newRule, setNewRule] = useState({
-    source_ip: '',
-    destination_ip: '',
-    source_port: '',
-    destination_port: '',
-    protocol: '',
-    state: '',
-    action: '',
-    rate_limit: '',
-    log_action: '', // Set to empty string initially
-  });
   
   const handleCloseCollapse = () => {
     setOpenCollapse(false);
@@ -349,57 +333,6 @@ useEffect(() => {
 
   const handleClickGoToReportPage = () => {
     navigate("/reports/api");
-  };
-
-  const handleCloseDialog = () => {
-    setOpenDialog(false);
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setNewRule((prev) => ({
-      ...prev,
-      [name]: name === 'log_action' ? value === 'true' : value, // Handle boolean conversion
-    }));
-  };
-
-  const handleSubmit = async () => {
-    try {
-      setOpenBackdrop(true);
-      console.log('Submitting new rule:', newRule);
-
-      // Validate required fields
-      const requiredFields = ['source_ip', 'destination_ip', 'source_port', 'destination_port','rate_limit','limit_window', 'protocol', 'state', 'action'];
-      for (const field of requiredFields) {
-        if (!newRule[field]) {
-          throw new Error(`Field ${field} is required`);
-        }
-      }
-
-      const response = await fetch(`${SERVER_URL}/api-rule/rule`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(newRule),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(`Failed to add new rule: ${errorData.error}`);
-      }
-
-      // fetchData();
-      handleCloseDialog();
-      setMessage("Rule added successfully");
-      setOpenCollapse(true);
-      setOpenBackdrop(false);
-
-    } catch (err) {
-      setError(err.message);
-      setOpenCollapse(true);
-      setOpenBackdrop(false);
-    }
   };
 
   const handleOpenUpdateDialog = (report) => {
@@ -589,13 +522,6 @@ useEffect(() => {
       <Backdrop sx={{ color: '#fff', zIndex: 2000 }} open={openBackdrop}>
         <CircularProgress color="inherit" />
       </Backdrop>
-      <AddRuleDialog
-        open={openDialog}
-        onClose={handleCloseDialog}
-        onChange={handleChange}
-        onSubmit={handleSubmit}
-        newRule={newRule}
-      />
       </>
       )}
     </Box>
